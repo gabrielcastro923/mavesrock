@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   Maverock: canopy over instrument.
+   Two grounds (deep slate ink, cool paper) and four canopy colours that are a
+   sport taxonomy, never decoration. See DESIGN.md.
+   --------------------------------------------------------------------------- */
+
+@theme {
+  /* grounds */
+  --color-ink: #12161c;
+  --color-ink-raise: #1a1f27;
+  --color-ink-line: #2a313c;
+  --color-ink-deep: #0c0f14;
+  --color-paper: #e8eae6;
+  --color-paper-raise: #f1f2ef;
+  --color-paper-line: #c9cec7;
+
+  /* canopy — one per sport category */
+  --color-water: #00a5c4;
+  --color-air: #f04e98;
+  --color-land: #f2a900;
+  --color-snow: #dce6ee;
+
+  --font-display: var(--font-archivo), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-chip: 4px;
+}
+
+:root {
+  color-scheme: dark;
+  --nav-h: 60px;
+  --bottom-nav-h: 62px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Every number in this product is a time, a depth, a capacity or a price.
+   Lock them to tabular figures globally so card stacks read like a manifest. */
+.num,
+time,
+input[type="number"],
+input[type="datetime-local"],
+input[type="date"] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 118%;
+  text-transform: uppercase;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+
+/* Small all-caps labels: gauge captions, badges, section eyebrows. */
+@utility label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+@utility rule {
+  border-color: var(--color-ink-line);
+}
+
+/* Focus is visible everywhere — this app gets used one-handed in a parking lot. */
+:focus-visible {
+  outline: 2px solid var(--color-air);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: var(--color-air);
+  color: #fff;
+}
+
+/* Native form controls default to a light UA palette; force them onto ink. */
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) opacity(0.5);
+  cursor: pointer;
+}
+
+/* Thin, ink-coloured scrollbars on the horizontal filter rails. */
+.rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

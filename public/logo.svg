@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none"
+     stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"
+     role="img" aria-label="Maverock">
+  <!-- Placeholder mark: a dog with its head thrown back, howling at an
+       eight-pointed compass star, four-leaf clover tucked in the curled tail.
+       Drawn heavy and tight so it survives being rendered at 24px in the nav.
+       Swap in the real artwork: drop logo.png into /public and point
+       BRAND.logoSrc at it. -->
+
+  <!-- compass star -->
+  <path d="M 95.0 6.0 L 97.5 21.0 L 109.8 12.2 L 101.0 24.5 L 116.0 27.0 L 101.0 29.5 L 109.8 41.8 L 97.5 33.0 L 95.0 48.0 L 92.5 33.0 L 80.2 41.8 L 89.0 29.5 L 74.0 27.0 L 89.0 24.5 L 80.2 12.2 L 92.5 21.0 Z" fill="currentColor" stroke="none" />
+
+  <!-- ears -->
+  <path d="M47 34 C43 27 41 21 41 15 C46 19 51 24 54 29" />
+  <path d="M35 41 C29 35 25 30 22 24 C29 27 36 31 41 36" />
+
+  <!-- skull over the muzzle to the nose, head thrown back -->
+  <path d="M54 29 C61 31 67 34 71 39 C75 37 79 36 83 36" />
+
+  <!-- open jaw, howling -->
+  <path d="M62 41 C67 44 72 46 78 46" />
+
+  <!-- throat down into the chest -->
+  <path d="M58 44 C54 52 52 60 52 68 C52 80 54 90 57 98" />
+
+  <!-- back and rump -->
+  <path d="M35 41 C28 50 24 61 24 72 C24 84 27 93 31 100" />
+
+  <!-- ground line: haunch to front paw -->
+  <path d="M31 100 C40 104 52 104 61 100" />
+
+  <!-- eye -->
+  <path d="M50 37 L51 37" stroke-width="7" />
+
+  <!-- curled tail sweeping out behind the rump -->
+  <path d="M25 84 C14 88 6 82 6 72 C6 63 13 57 21 58 C28 59 32 65 30 71" />
+
+  <!-- four-leaf clover in the curl -->
+  <g stroke-width="3.6" transform="translate(17 71)">
+    <path d="M0 -1.6 C-3.4 -8.5 -11 -8.5 -11 -2.6 C-11 1.6 -5.5 2.2 0 0" />
+    <path d="M1.6 0 C8.5 -3.4 8.5 -11 2.6 -11 C-1.6 -11 -2.2 -5.5 0 0" />
+    <path d="M0 1.6 C3.4 8.5 11 8.5 11 2.6 C11 -1.6 5.5 -2.2 0 0" />
+    <path d="M-1.6 0 C-8.5 3.4 -8.5 11 -2.6 11 C1.6 11 2.2 5.5 0 0" />
+  </g>
+</svg>

@@ -1,0 +1,155 @@
+// Maverock data model.
+// The atomic unit is a Session. Users, Crews and Memberships exist only to make
+// Sessions findable and trustworthy. See SCHEMA.md for the plain-English version.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// How good someone is at one sport. Ordered: a session's minSkillLevel is a
+/// floor, and a user clears it only if their level in that sport is >= it.
+enum SkillLevel {
+  CURIOUS
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String
+  avatarUrl     String
+  bio           String   @default("")
+  homeMetro     String   @default("Miami")
+  phoneVerified Boolean  @default(false)
+  idVerified    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  memberships    Membership[]
+  hostedSessions Session[]    @relation("HostedSessions")
+  rsvps          RSVP[]
+  vouchesGiven   Vouch[]      @relation("VouchFrom")
+  vouchesGot     Vouch[]      @relation("VouchTo")
+}
+
+/// A sport. `category` drives the canopy colour used across the whole UI.
+model Sport {
+  id       String @id @default(cuid())
+  slug     String @unique
+  name     String
+  icon     String // emoji
+  category String // "water" | "land" | "air" | "snow"
+
+  crews   Crew[]
+  vouches Vouch[]
+}
+
+/// One sport in one metro. The container sessions are posted into.
+model Crew {
+  id          String @id @default(cuid())
+  sportId     String
+  metro       String
+  name        String
+  slug        String @unique
+  description String
+  memberCount Int    @default(0)
+
+  sport       Sport        @relation(fields: [sportId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+  sessions    Session[]
+
+  @@unique([sportId, metro])
+}
+
+/// A user's standing in one crew: this is where skill level lives, so the same
+/// person can be EXPERT at spearfishing and BEGINNER on a mountain bike.
+model Membership {
+  id              String     @id @default(cuid())
+  userId          String
+  crewId          String
+  skillLevel      SkillLevel
+  certifications  String     @default("") // free text, e.g. "PADI Rescue, Nitrox"
+  yearsExperience Int        @default(0)
+  joinedAt        DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  crew Crew @relation(fields: [crewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, crewId])
+}
+
+/// The whole product. A specific activity, place, date, host, capacity and
+/// skill floor. A trip is just a Session with isTrip and an end date.
+model Session {
+  id                String     @id @default(cuid())
+  crewId            String
+  hostId            String
+  title             String
+  description       String     @default("")
+  startsAt          DateTime
+  durationMins      Int        @default(120)
+  meetingPointName  String
+  meetingPointNotes String     @default("")
+  lat               Float
+  lng               Float
+  capacity          Int
+  minSkillLevel     SkillLevel @default(CURIOUS)
+  costCents         Int        @default(0)
+  costNotes         String     @default("")
+  gearRequired      String     @default("")
+  status            String     @default("open") // "open" | "full" | "cancelled" | "completed"
+  isTrip            Boolean    @default(false)
+  tripEndsAt        DateTime?
+  createdAt         DateTime   @default(now())
+
+  crew  Crew   @relation(fields: [crewId], references: [id], onDelete: Cascade)
+  host  User   @relation("HostedSessions", fields: [hostId], references: [id], onDelete: Cascade)
+  rsvps RSVP[]
+
+  @@index([startsAt])
+  @@index([crewId])
+}
+
+/// One person's answer to one session. Waitlist order is createdAt order.
+model RSVP {
+  id        String   @id @default(cuid())
+  sessionId String
+  userId    String
+  status    String   @default("going") // "going" | "waitlist" | "cancelled"
+  checkedIn Boolean  @default(false)
+  /// Set when a cancellation promoted this person off the waitlist, so their
+  /// dashboard can flag it. Cleared once they've seen it.
+  promoted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([sessionId, status, createdAt])
+}
+
+/// "I went with this person and they were solid." Only creatable between two
+/// people who were both checked in to the same past session.
+model Vouch {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  sportId    String
+  note       String   @default("")
+  createdAt  DateTime @default(now())
+
+  from  User  @relation("VouchFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  to    User  @relation("VouchTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  sport Sport @relation(fields: [sportId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId, sportId])
+}
